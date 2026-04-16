@@ -7,42 +7,42 @@ import (
 )
 
 func main() {
-	// 1. Parsing and Initial Validation.
-	// 1. Parsing και Αρχικός Έλεγχος.
+	// 1. Silent exit if no arguments provided.
+	// 1. Σιωπηλή έξοδος αν δεν δοθούν ορίσματα.
 	if len(os.Args) < 2 {
 		return
 	}
 
+	// 2. Parse and catch errors immediately (letters, duplicates, int32 limits).
+	// 2. Ανάλυση και άμεση ανίχνευση σφαλμάτων (γράμματα, διπλότυπα, όρια int32).
 	a, ok := utils.ParseArgs(os.Args[1:])
 	if !ok {
-		// Strictly print "Error" to Stderr as per subject.
-		// Εκτύπωση "Error" αποκλειστικά στο Stderr σύμφωνα με το θέμα.
 		os.Stderr.WriteString("Error\n")
 		os.Exit(1)
 	}
 
-	// 2. Already Sorted or Empty Check.
-	// 2. Έλεγχος αν είναι ήδη ταξινομημένη η στοίβα ή άδεια.
-	if len(a) <= 1 || utils.IsSorted(a) {
+	// 3. IF ALREADY SORTED, DO NOTHING (Crucial for Audit).
+	// 3. ΑΝ ΕΙΝΑΙ ΗΔΗ ΤΑΞΙΝΟΜΗΜΕΝΟ, ΜΗΝ ΚΑΝΕΙΣ ΤΙΠΟΤΑ (Κρίσιμο για το Audit).
+	if utils.IsSorted(a) {
 		return
 	}
 
 	var b []int
-
-	// 3. Strategy Selection (Optimization based on size).
-	// 3. Επιλογή Στρατηγικής (Βελτιστοποίηση βάσει μεγέθους).
 	size := len(a)
+
+	// 4. Algorithm Selection Strategy.
+	// 4. Στρατηγική Επιλογής Αλγορίθμου.
 	if size == 2 {
 		operations.Swap(a, "sa")
 	} else if size == 3 {
 		SortThree(&a)
-	} else if size <= 5 {
-		// Use specialized SortFive to stay under 12 instructions.
-		// Χρήση της SortFive για να μείνουμε κάτω από τις 12 εντολές.
-		SortFive(&a, &b)
+	} else if size <= 6 {
+		// SortSmall covers 4, 5, and 6 elements under the move limits.
+		// Η SortSmall καλύπτει 4, 5 και 6 στοιχεία εντός των ορίων κινήσεων.
+		SortSmall(&a, &b)
 	} else {
-		// For large stacks, RadixSort ensures we stay under 700 moves for N=100.
-		// Για μεγάλες στοίβες, ο RadixSort εγγυάται < 700 κινήσεις για N=100.
+		// RadixSort for large sets (100+).
+		// RadixSort για μεγάλα σύνολα (100+).
 		RadixSort(&a, &b)
 	}
 }

@@ -6,17 +6,18 @@ import (
 	"strings"
 )
 
-// ParseArgs converts string arguments to a slice of integers.
-// Η ParseArgs μετατρέπει τα ορίσματα σε slice ακεραίων.
+// ParseArgs converts input strings into a slice of integers.
+// Η ParseArgs μετατρέπει τα ορίσματα εισόδου σε slice ακεραίων.
 func ParseArgs(args []string) ([]int, bool) {
 	var result []int
 	check := make(map[int]bool)
-
-	// Combine all arguments to handle mixed cases like: ./push-swap "1 2" 3 "4 5"
-	// Συνδυασμός όλων των ορισμάτων για περιπτώσεις όπως: ./push-swap "1 2" 3 "4 5"
 	var allInput []string
+
+	// Split every argument to handle mixed formats like "1 2" "3".
+	// Διαχωρισμός κάθε ορίσματος για χειρισμό μορφών όπως "1 2" "3".
 	for _, arg := range args {
-		allInput = append(allInput, strings.Fields(arg)...)
+		fields := strings.Fields(arg)
+		allInput = append(allInput, fields...)
 	}
 
 	if len(allInput) == 0 {
@@ -24,19 +25,12 @@ func ParseArgs(args []string) ([]int, bool) {
 	}
 
 	for _, s := range allInput {
-		// Atoi returns error if it's not a number or exceeds int limits.
-		// Η Atoi επιστρέφει σφάλμα αν δεν είναι αριθμός ή υπερβαίνει τα όρια.
+		// strconv.Atoi will fail if there are dots or letters.
+		// Η strconv.Atoi αποτυγχάνει αν υπάρχουν τελείες ή γράμματα.
 		n, err := strconv.Atoi(s)
-		if err != nil {
+		if err != nil || n < math.MinInt32 || n > math.MaxInt32 {
 			return nil, false
 		}
-
-		// Extra check for integer overflow (Standard for 32-bit/64-bit safety).
-		// Επιπλέον έλεγχος για υπερχείλιση ακεραίου.
-		if n < math.MinInt32 || n > math.MaxInt32 {
-			return nil, false
-		}
-
 		// Check for duplicates.
 		// Έλεγχος για διπλότυπα.
 		if check[n] {
@@ -48,8 +42,8 @@ func ParseArgs(args []string) ([]int, bool) {
 	return result, true
 }
 
-// IsSorted checks if the stack is already in ascending order.
-// Η IsSorted ελέγχει αν η στοίβα είναι ήδη ταξινομημένη.
+// IsSorted checks if the slice is already in ascending order.
+// Η IsSorted ελέγχει αν το slice είναι ήδη σε αύξουσα σειρά.
 func IsSorted(stack []int) bool {
 	if len(stack) < 2 {
 		return true
